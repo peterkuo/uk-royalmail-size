@@ -35,12 +35,19 @@
 - 佇列發布：`node ../webapp-kit/tools/publish-app.mjs uk-royalmail-size --publish --queue`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`peterkuo/uk-royalmail-size`（`main` 分支，Pages 來源 `main` `/`）
+- 儲存庫：`https://github.com/peterkuo/uk-royalmail-size`（`main` 分支，Pages 來源 `main` `/`）
 - 正式網址：`https://peterkuo.github.io/uk-royalmail-size/`
-- 公開清單標記：(A) 類 `data-region="GB"`，`Beta` 標籤，經 `--publish --queue` 投遞至 `webApps` 佇列待批處理。
+- 發布提交：`a8920164dcd770a3fa53ccfb6d4ff39e0ffe4f2d`（Pages `status: built`）
+- 公開清單標記：(A) 類 `data-region="GB"`，`Beta` 標籤，已透過 `--publish --queue` 投遞至 `webApps` 佇列（entry id: `211`，`status: pending`，待 `webApps` 批次 `flush` 補上 `data-region="GB"` 與 `Beta` 標籤）。
+- 本機測試清單（`catalog.local`）：`2026-12-26` 嘗試 `catalog.mjs --add uk-royalmail-size` 時因 `@catalog` 由 `node 13448` 持有逾時未取得鎖；待 `@catalog` 閒置時補跑 `node C:\projects\webApp\webapp-kit\tools\catalog.mjs --add uk-royalmail-size "Royal Mail Size & Rate Finder"`。
 
 ## 已測項目與結果、實機待測項目
-- 待於下方完成實作後回填實際測試輸出、commit hash、Pages 狀態與佇列回條。
+- `node tools/prepare-preview.mjs`：PASS（`Preview v001`，同步生成 `offline.html`）
+- `node --test tools/verify.mjs`：PASS（20/20 通過，0 略過；涵蓋 Royal Mail UK 級距／邊界／2026 費率單測、18 語目錄名檢核、離線單檔與歷史隔離）
+- `node ../webapp-kit/tools/stability-lint.mjs uk-royalmail-size --strict`：PASS（0 error, 0 warn）
+- `node ../webapp-kit/tools/stability-smoke.mjs uk-royalmail-size`：PASS（5/5 gates：桌面＋手機雙視窗 0 溢位／0 遮擋、活體按鈕、損毀 localStorage 自癒、`file://offline.html`）
+- `node tools/smoke.mjs --url https://peterkuo.github.io/uk-royalmail-size/`：PASS（`v001`，`index.html`／`version.js`／`offline.html` 皆 HTTP 200）
+- 實機待測：iOS Safari / Android Chrome 主畫面安裝與實機觸控手感（留待轉正前與 5 角色黑盒假人驗貨一併補齊）。
 
 ## 已知限制與下一步
 - 不涵蓋 Signed For 附加費、Special Delivery Guaranteed、高地／離島偏遠加價或商業合約帳戶折扣。
