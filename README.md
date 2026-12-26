@@ -1,42 +1,42 @@
-# uk-royalmail-size
+# Royal Mail Size & Rate Finder (UK)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+An offline-first UK Royal Mail dimension and weight checker for Letters (5 mm slot), Large Letters (25 mm slot), Small Parcels and Medium Parcels, paired with 2026 UK inland postage rates.
+
+> **Beta (`v001 · Beta`) · Region: United Kingdom (`GB`)**
+> Interface language is currently `en` (en-GB). Designed for local calculation reference only — not official postal, legal, or tax advice.
+
+- **Public directory**: [TaiOne Web Apps](https://peterkuo.github.io/webApps/)
+- **Live site**: [https://peterkuo.github.io/uk-royalmail-size/](https://peterkuo.github.io/uk-royalmail-size/)
+
+## Features
+
+- **Automatic side sorting**: Enter length, width and thickness in cm in any order; dimensions are sorted `L ≥ W ≥ D` automatically.
+- **Bottleneck diagnosis**: Shows exactly which dimension or weight limit pushed an item up from a cheaper tier (e.g. 5 mm Letter slot vs 25 mm Large Letter slot).
+- **Post Office & Online rates (2026)**: Compares Post Office / Stamp rates against Online (Click & Drop) rates, including 1st Class, 2nd Class, Tracked 24 and Tracked 48 (including the 1 kg Online Tracked Large Letter allowance).
+- **100% local & offline**: No tracking of inputs, no uploads, works offline and as a single portable `offline.html` file (`Ctrl+S` / `⌘S`).
+
+## Tariff sources & disclaimer
+
+- Based on Royal Mail UK inland size/weight thresholds and 2026 public tariffs effective **7 April 2026** (Letters & Large Letters) and **5 October 2026** (Parcels & Tracked 24/48).
+- For local calculation reference only; always confirm final weight, slot clearance and live rates at `royalmail.com` or a Post Office counter.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/uk-royalmail-size/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/uk-royalmail-size/`. It excludes URL parameters, fragments, user dimensions, weights and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Updates and offline use
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy; use **? → Check for updates and install** inside the installed app.
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+To keep a fixed copy, press `Ctrl+S` / `⌘S` or open **? → Download offline HTML**.
 
 ## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
 
 ```sh
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
 
 ## Author and license
 

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="uk-royalmail-size — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Check UK Royal Mail Letter (5 mm), Large Letter (25 mm), Small & Medium Parcel size limits and 2026 postage rates offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="uk-royalmail-size">
-  <meta property="og:description" content="uk-royalmail-size — a simple offline counter for phones, tablets and desktops.">
-  <title>uk-royalmail-size</title>
+  <meta property="og:title" content="Royal Mail Size & Rate Finder (UK)">
+  <meta property="og:description" content="Offline UK Royal Mail dimension slot checker (5 mm / 25 mm / Parcels) and 2026 1st/2nd Class & Tracked postage rates.">
+  <title>Royal Mail Size & Rate Finder</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -25,24 +25,145 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">uk-royalmail-size</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="title-wrap">
+        <div class="title-row">
+          <strong dir="ltr">Royal Mail Size &amp; Rate Finder</strong>
+          <span class="region-tag" dir="ltr" title="United Kingdom (GB) inland tariffs">UK · GB</span>
+        </div>
+        <div class="meta-line" dir="ltr">
+          <small id="version"></small><small class="meta-soft"> · Beta by TaiOne</small>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Tariff Guide" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div class="workspace">
+      <section class="panel inputs-panel" aria-label="Parcel dimensions and weight">
+        <div class="panel-head">
+          <h1 class="panel-title">Dimensions &amp; Weight</h1>
+          <span class="sort-hint">Sides auto-sorted (L ≥ W ≥ D)</span>
+        </div>
+
+        <div class="presets" role="group" aria-label="Common UK item presets">
+          <button type="button" class="preset-btn" data-preset="letter">Card (5 mm)</button>
+          <button type="button" class="preset-btn" data-preset="large">A4 Letter</button>
+          <button type="button" class="preset-btn" data-preset="small">Small Box</button>
+          <button type="button" class="preset-btn" data-preset="medium">Large Box</button>
+        </div>
+
+        <div class="dims-grid">
+          <label class="field" for="dimL">
+            <span class="field-label">Length</span>
+            <span class="input-wrap">
+              <input id="dimL" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0.0" autocomplete="off">
+              <span class="unit" aria-hidden="true">cm</span>
+            </span>
+          </label>
+          <label class="field" for="dimW">
+            <span class="field-label">Width</span>
+            <span class="input-wrap">
+              <input id="dimW" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0.0" autocomplete="off">
+              <span class="unit" aria-hidden="true">cm</span>
+            </span>
+          </label>
+          <label class="field" for="dimD">
+            <span class="field-label">Thickness</span>
+            <span class="input-wrap">
+              <input id="dimD" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0.0" autocomplete="off">
+              <span class="unit" aria-hidden="true">cm</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="weight-row">
+          <label class="field weight-field" for="weightG">
+            <span class="field-label">Weight <small id="weightKg" class="weight-kg" dir="ltr"></small></span>
+            <span class="input-wrap">
+              <input id="weightG" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="0" autocomplete="off">
+              <span class="unit" aria-hidden="true">g</span>
+            </span>
+          </label>
+
+          <div class="field channel-field">
+            <span class="field-label">Buying postage</span>
+            <div class="segmented" role="group" aria-label="Postage channel">
+              <button id="chCounter" type="button" class="seg-btn" aria-pressed="true">Post Office</button>
+              <button id="chOnline" type="button" class="seg-btn" aria-pressed="false">Online</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-actions">
+          <button id="reset" type="button" class="secondary-btn">Clear inputs</button>
+        </div>
+      </section>
+
+      <section class="panel result-panel" aria-label="Matched Royal Mail format and postage rates" aria-live="polite">
+        <div class="result-top">
+          <div class="tier-block">
+            <span class="tier-kicker">Matched UK Format</span>
+            <div class="tier-heading">
+              <svg id="tierIcon" class="tier-icon" viewBox="0 0 36 28" aria-hidden="true">
+                <rect x="3" y="4" width="30" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                <path d="M4 6l14 10L32 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <output id="tierName" class="tier-name">Large Letter</output>
+            </div>
+            <p id="tierLimits" class="tier-limits" dir="ltr">Max 35.3 × 25.0 × 2.5 cm · up to 750 g</p>
+          </div>
+          <button id="share" type="button" class="share-btn" aria-label="Share size and rate result">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span>Share</span>
+          </button>
+        </div>
+
+        <div id="slotChecks" class="slot-checks" aria-label="Dimension and weight checks"></div>
+        <p id="bottleneck" class="bottleneck"></p>
+
+        <div class="rates-section">
+          <div class="rates-head">
+            <h2 class="rates-title">UK Inland Rates (2026)</h2>
+            <span id="channelLabel" class="channel-badge">Post Office / Stamps</span>
+          </div>
+          <ul id="ratesList" class="rates-list"></ul>
+          <p id="rateTip" class="rate-tip" hidden></p>
+        </div>
+
+        <p class="disclaimer" id="resultDisclaimer">
+          For local calculation reference only — not official postal, legal, or tax advice. Based on Royal Mail UK inland size limits &amp; 2026 tariffs (effective 7 Apr &amp; 5 Oct 2026). Always verify live rates at royalmail.com or a Post Office counter.
+        </p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Tariff Guide</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
+    <div class="help-section">
+      <h3>How to measure for Royal Mail</h3>
+      <p><strong>Enter Length, Width and Thickness in any order</strong> — this tool automatically sorts your three sides from longest to shortest before checking Royal Mail’s slot and box limits.</p>
+      <p><strong>5 mm &amp; 25 mm slot rules:</strong> A standard <strong>Letter</strong> must pass cleanly through a 0.5 cm (5 mm) slot without forcing; a <strong>Large Letter</strong> must pass through a 2.5 cm (25 mm) slot. Allow a couple of millimetres for tape, labels or padded envelopes.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>UK Inland Size Limits (Reference)</h3>
+      <ul class="ref-list">
+        <li><strong>Letter:</strong> up to 24.0 × 16.5 × 0.5 cm · max 100 g</li>
+        <li><strong>Large Letter:</strong> up to 35.3 × 25.0 × 2.5 cm · max 750 g (1st/2nd Class) or 1 kg (Online Tracked)</li>
+        <li><strong>Small Parcel:</strong> up to 45.0 × 35.0 × 16.0 cm · max 2 kg</li>
+        <li><strong>Medium Parcel:</strong> up to 61.0 × 46.0 × 46.0 cm · max 20 kg</li>
+      </ul>
+      <p class="help-disclaimer"><strong>Reference notice:</strong> For local calculation reference only — not official postal, legal, or tax advice. Tariffs reflect Royal Mail UK inland rates effective 7 April 2026 (Letters/Large Letters) and 5 October 2026 (Parcels &amp; Tracked 24/48). Compensation, Signed For surcharges, islands/Highlands exceptions and business accounts are excluded.</p>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -67,11 +188,16 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">View TaiOne’s other web apps ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-royalmail-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
 </body>
 </html>

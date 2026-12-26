@@ -1,6 +1,6 @@
 {
-  "name": "uk-royalmail-size",
-  "short_name": "uk-royalmail-size",
+  "name": "Royal Mail Size & Rate Finder",
+  "short_name": "RM Size & Rate",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

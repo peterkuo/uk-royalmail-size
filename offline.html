@@ -5,102 +5,923 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="uk-royalmail-size — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Check UK Royal Mail Letter (5 mm), Large Letter (25 mm), Small & Medium Parcel size limits and 2026 postage rates offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="uk-royalmail-size">
-  <meta property="og:description" content="uk-royalmail-size — a simple offline counter for phones, tablets and desktops.">
-  <title>uk-royalmail-size</title>
+  <meta property="og:title" content="Royal Mail Size & Rate Finder (UK)">
+  <meta property="og:description" content="Offline UK Royal Mail dimension slot checker (5 mm / 25 mm / Parcels) and 2026 1st/2nd Class & Tracked postage rates.">
+  <title>Royal Mail Size & Rate Finder</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252a2e;
+  --soft: #596066;
+  --accent: #9e2a2b;
+  --accent-soft: #f6eaea;
+  --ok: #265c42;
+  --ok-soft: #e7f2ec;
+  --warn: #8a5200;
+  --warn-soft: #fcf1df;
+  --line: #dfdcd2;
+  --control: #eae7dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(32px, 5svh, 58px); }
 }
+
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 20px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { position:fixed; inset:auto auto calc(env(safe-area-inset-bottom,0px) + 18px) 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { opacity:1 }
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 58rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title-wrap {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.meta-line {
+  font-size: 0.84rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-soft {
+  color: var(--soft);
+}
+
+button,
+input,
+select,
+#offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button,
+#offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 12px;
+  background: var(--control);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button:active {
+  filter: brightness(0.92);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .workspace {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: 18px;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sort-hint {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 480px) {
+  .presets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.preset-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.dims-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--soft);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.weight-kg {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid #cbc7bc;
+  border-radius: 10px;
+  background: #fff;
+  padding-inline: 10px;
+  gap: 4px;
+}
+
+.input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #9e2a2b26;
+}
+
+.input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit {
+  font-size: 0.84rem;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+
+.weight-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+@media (min-width: 460px) {
+  .weight-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--control);
+  min-height: 46px;
+}
+
+.seg-btn {
+  min-height: 38px;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 9px;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  font-weight: 700;
+  box-shadow: 0 1px 3px #00000018;
+}
+
+.input-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.secondary-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tier-block {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.tier-kicker {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.tier-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier-icon {
+  width: 30px;
+  height: 24px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.tier-name {
+  font-size: 1.45rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-name.is-over {
+  color: var(--accent);
+}
+
+.tier-limits {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.share-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+}
+
+.slot-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 480px) {
+  .slot-checks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.check-chip {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.check-chip.is-fail {
+  background: var(--accent-soft);
+  border-color: #d9a5a6;
+}
+
+.check-label {
+  font-size: 0.75rem;
+  color: var(--soft);
+  display: flex;
+  justify-content: space-between;
+}
+
+.check-val {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.check-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.check-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok);
+}
+
+.check-chip.is-fail .check-fill {
+  background: var(--accent);
+}
+
+.bottleneck {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.bottleneck.is-bump {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.bottleneck.is-over {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rates-section {
+  display: grid;
+  gap: 8px;
+}
+
+.rates-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rates-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.channel-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.rates-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.rate-row + .rate-row {
+  border-top: 1px solid var(--line);
+}
+
+.rate-service {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rate-name {
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.rate-note {
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+
+.rate-price {
+  font-size: 1.12rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rate-row.is-cheapest .rate-price {
+  color: var(--ok);
+}
+
+.rate-tip {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.disclaimer {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--soft);
+  line-height: 1.45;
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #252a2e55;
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0; font-size: 1.18rem; }
+h3 { margin: 1rem 0 0.3rem; font-size: 0.98rem; }
+p { margin-top: 0.25rem; }
+
+.help-section {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ref-list {
+  margin: 0.35rem 0 0.6rem;
+  padding-inline-start: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-list li {
+  margin-bottom: 0.25rem;
+}
+
+.help-disclaimer {
+  font-size: 0.84rem;
+  color: var(--soft);
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a,
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden],
+[hidden] {
+  display: none !important;
+}
+
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--control);
+  overflow-wrap: anywhere;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.94rem;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--soft); }
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--control);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #00000033;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open,
+#toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#toastUndo {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">uk-royalmail-size</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="title-wrap">
+        <div class="title-row">
+          <strong dir="ltr">Royal Mail Size &amp; Rate Finder</strong>
+          <span class="region-tag" dir="ltr" title="United Kingdom (GB) inland tariffs">UK · GB</span>
+        </div>
+        <div class="meta-line" dir="ltr">
+          <small id="version"></small><small class="meta-soft"> · Beta by TaiOne</small>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Tariff Guide" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div class="workspace">
+      <section class="panel inputs-panel" aria-label="Parcel dimensions and weight">
+        <div class="panel-head">
+          <h1 class="panel-title">Dimensions &amp; Weight</h1>
+          <span class="sort-hint">Sides auto-sorted (L ≥ W ≥ D)</span>
+        </div>
+
+        <div class="presets" role="group" aria-label="Common UK item presets">
+          <button type="button" class="preset-btn" data-preset="letter">Card (5 mm)</button>
+          <button type="button" class="preset-btn" data-preset="large">A4 Letter</button>
+          <button type="button" class="preset-btn" data-preset="small">Small Box</button>
+          <button type="button" class="preset-btn" data-preset="medium">Large Box</button>
+        </div>
+
+        <div class="dims-grid">
+          <label class="field" for="dimL">
+            <span class="field-label">Length</span>
+            <span class="input-wrap">
+              <input id="dimL" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0.0" autocomplete="off">
+              <span class="unit" aria-hidden="true">cm</span>
+            </span>
+          </label>
+          <label class="field" for="dimW">
+            <span class="field-label">Width</span>
+            <span class="input-wrap">
+              <input id="dimW" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0.0" autocomplete="off">
+              <span class="unit" aria-hidden="true">cm</span>
+            </span>
+          </label>
+          <label class="field" for="dimD">
+            <span class="field-label">Thickness</span>
+            <span class="input-wrap">
+              <input id="dimD" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="0.0" autocomplete="off">
+              <span class="unit" aria-hidden="true">cm</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="weight-row">
+          <label class="field weight-field" for="weightG">
+            <span class="field-label">Weight <small id="weightKg" class="weight-kg" dir="ltr"></small></span>
+            <span class="input-wrap">
+              <input id="weightG" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="0" autocomplete="off">
+              <span class="unit" aria-hidden="true">g</span>
+            </span>
+          </label>
+
+          <div class="field channel-field">
+            <span class="field-label">Buying postage</span>
+            <div class="segmented" role="group" aria-label="Postage channel">
+              <button id="chCounter" type="button" class="seg-btn" aria-pressed="true">Post Office</button>
+              <button id="chOnline" type="button" class="seg-btn" aria-pressed="false">Online</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-actions">
+          <button id="reset" type="button" class="secondary-btn">Clear inputs</button>
+        </div>
+      </section>
+
+      <section class="panel result-panel" aria-label="Matched Royal Mail format and postage rates" aria-live="polite">
+        <div class="result-top">
+          <div class="tier-block">
+            <span class="tier-kicker">Matched UK Format</span>
+            <div class="tier-heading">
+              <svg id="tierIcon" class="tier-icon" viewBox="0 0 36 28" aria-hidden="true">
+                <rect x="3" y="4" width="30" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                <path d="M4 6l14 10L32 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <output id="tierName" class="tier-name">Large Letter</output>
+            </div>
+            <p id="tierLimits" class="tier-limits" dir="ltr">Max 35.3 × 25.0 × 2.5 cm · up to 750 g</p>
+          </div>
+          <button id="share" type="button" class="share-btn" aria-label="Share size and rate result">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span>Share</span>
+          </button>
+        </div>
+
+        <div id="slotChecks" class="slot-checks" aria-label="Dimension and weight checks"></div>
+        <p id="bottleneck" class="bottleneck"></p>
+
+        <div class="rates-section">
+          <div class="rates-head">
+            <h2 class="rates-title">UK Inland Rates (2026)</h2>
+            <span id="channelLabel" class="channel-badge">Post Office / Stamps</span>
+          </div>
+          <ul id="ratesList" class="rates-list"></ul>
+          <p id="rateTip" class="rate-tip" hidden></p>
+        </div>
+
+        <p class="disclaimer" id="resultDisclaimer">
+          For local calculation reference only — not official postal, legal, or tax advice. Based on Royal Mail UK inland size limits &amp; 2026 tariffs (effective 7 Apr &amp; 5 Oct 2026). Always verify live rates at royalmail.com or a Post Office counter.
+        </p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Tariff Guide</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
+    <div class="help-section">
+      <h3>How to measure for Royal Mail</h3>
+      <p><strong>Enter Length, Width and Thickness in any order</strong> — this tool automatically sorts your three sides from longest to shortest before checking Royal Mail’s slot and box limits.</p>
+      <p><strong>5 mm &amp; 25 mm slot rules:</strong> A standard <strong>Letter</strong> must pass cleanly through a 0.5 cm (5 mm) slot without forcing; a <strong>Large Letter</strong> must pass through a 2.5 cm (25 mm) slot. Allow a couple of millimetres for tape, labels or padded envelopes.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>UK Inland Size Limits (Reference)</h3>
+      <ul class="ref-list">
+        <li><strong>Letter:</strong> up to 24.0 × 16.5 × 0.5 cm · max 100 g</li>
+        <li><strong>Large Letter:</strong> up to 35.3 × 25.0 × 2.5 cm · max 750 g (1st/2nd Class) or 1 kg (Online Tracked)</li>
+        <li><strong>Small Parcel:</strong> up to 45.0 × 35.0 × 16.0 cm · max 2 kg</li>
+        <li><strong>Medium Parcel:</strong> up to 61.0 × 46.0 × 46.0 cm · max 20 kg</li>
+      </ul>
+      <p class="help-disclaimer"><strong>Reference notice:</strong> For local calculation reference only — not official postal, legal, or tax advice. Tariffs reflect Royal Mail UK inland rates effective 7 April 2026 (Letters/Large Letters) and 5 October 2026 (Parcels &amp; Tracked 24/48). Compensation, Signed For surcharges, islands/Highlands exceptions and business accounts are excluded.</p>
+    </div>
+
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">View TaiOne’s other web apps ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-royalmail-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -126,16 +947,21 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// Beta v001: UK (GB) region-locked tool in en-GB English only.
 const messages = {
   "en": {
-    "name": "English",
+    "name": "English (UK)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -147,7 +973,7 @@ const messages = {
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
     "language": "Language",
     "auto": "Automatic",
-    "help": "Help",
+    "help": "Help & Tariff Guide",
     "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
@@ -155,7 +981,7 @@ const messages = {
     "browserUpdates": "Your browser checks for updates when you open this page.",
     "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
     "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
-    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "fixedVersion": "This HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
     "clear": "Clear",
@@ -164,544 +990,12 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -715,73 +1009,723 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'uk-royalmail-size.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
+// Royal Mail UK inland size limits & 2026 tariffs
+// Effective 7 April 2026 (Letters / Large Letters) & 5 October 2026 (Parcels / Tracked)
+const TIERS = Object.freeze([
+  {
+    id: 'letter',
+    name: 'Letter',
+    maxL: 24.0,
+    maxW: 16.5,
+    maxD: 0.5,
+    maxG: 100,
+    slotLabel: '5 mm slot',
+    limitsText: 'Max 24.0 × 16.5 × 0.5 cm · up to 100 g'
+  },
+  {
+    id: 'large',
+    name: 'Large Letter',
+    maxL: 35.3,
+    maxW: 25.0,
+    maxD: 2.5,
+    maxG: 750,
+    maxGTrackedOnline: 1000,
+    slotLabel: '25 mm slot',
+    limitsText: 'Max 35.3 × 25.0 × 2.5 cm · up to 750 g (1 kg Online Tracked)'
+  },
+  {
+    id: 'small',
+    name: 'Small Parcel',
+    maxL: 45.0,
+    maxW: 35.0,
+    maxD: 16.0,
+    maxG: 2000,
+    slotLabel: 'Small box',
+    limitsText: 'Max 45.0 × 35.0 × 16.0 cm · up to 2 kg'
+  },
+  {
+    id: 'medium',
+    name: 'Medium Parcel',
+    maxL: 61.0,
+    maxW: 46.0,
+    maxD: 46.0,
+    maxG: 20000,
+    slotLabel: 'Medium box',
+    limitsText: 'Max 61.0 × 46.0 × 46.0 cm · up to 20 kg'
   }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+]);
+
+const PRESETS = Object.freeze({
+  letter: { l: 21.0, w: 15.0, d: 0.4, g: 45, label: 'Card (5 mm)' },
+  large: { l: 32.0, w: 23.0, d: 1.2, g: 180, label: 'A4 Letter' },
+  small: { l: 28.0, w: 21.0, d: 8.0, g: 650, label: 'Small Box' },
+  medium: { l: 50.0, w: 38.0, d: 25.0, g: 3200, label: 'Large Box' }
+});
+
+function formatPrice(pence) {
+  if (pence < 100) return `£0.${String(pence).padStart(2, '0')} (${pence}p)`;
+  return `£${(pence / 100).toFixed(2)}`;
+}
+
+function formatCm(val) {
+  return Number.isInteger(val) ? `${val}.0` : String(Math.round(val * 10) / 10);
+}
+
+function formatWeight(g) {
+  if (g >= 1000) {
+    const kg = (g / 1000).toFixed(g % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, '');
+    return `${g.toLocaleString('en-GB')} g (${kg} kg)`;
+  }
+  return `${Math.round(g).toLocaleString('en-GB')} g`;
+}
+
+function ratesFor(tierId, g, channel) {
+  const isOnline = channel === 'online';
+  if (tierId === 'letter') {
+    return {
+      rates: [
+        { service: '2nd Class', note: '2–3 working days aim · up to 100 g', pence: 91 },
+        { service: '1st Class', note: 'Next working day aim · up to 100 g', pence: 180 }
+      ],
+      tip: ''
+    };
+  }
+
+  if (tierId === 'large') {
+    if (g > 750) {
+      return {
+        rates: [
+          { service: 'Tracked 48 (Online)', note: '2–3 working days · tracked up to 1 kg', pence: 290 },
+          { service: 'Tracked 24 (Online)', note: 'Next working day · tracked up to 1 kg', pence: 390 }
+        ],
+        tip: 'Standard 1st & 2nd Class Large Letters cap at 750 g. Between 751 g and 1,000 g, only Online Tracked accepts Large Letter format (otherwise use Small Parcel).'
+      };
     }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
-
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'uk-royalmail-size', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    let second = 155;
+    let first = 330;
+    let band = 'up to 100 g';
+    if (g > 500) {
+      second = 270;
+      first = 360;
+      band = '501–750 g';
+    } else if (g > 250) {
+      second = 240;
+      first = 360;
+      band = '251–500 g';
+    } else if (g > 100) {
+      second = 190;
+      first = 360;
+      band = '101–250 g';
+    }
+    const rates = [
+      { service: '2nd Class', note: `2–3 working days · ${band}`, pence: second },
+      { service: '1st Class', note: `Next working day aim · ${band}`, pence: first }
+    ];
+    let tip = '';
+    if (isOnline) {
+      rates.push(
+        { service: 'Tracked 48 (Online)', note: '2–3 working days · tracked up to 1 kg', pence: 290 },
+        { service: 'Tracked 24 (Online)', note: 'Next working day · tracked up to 1 kg', pence: 390 }
+      );
+      rates.sort((a, b) => a.pence - b.pence);
+    } else if (g > 500) {
+      tip = 'Tip: Online Tracked 48 costs £2.90 (only 20p more than 2nd Class) and includes tracking.';
+    }
+    return { rates, tip };
   }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  if (tierId === 'small') {
+    const rates = isOnline
+      ? [
+          { service: 'Tracked 48 (Online)', note: '2–3 working days · tracked up to 2 kg', pence: 375 },
+          { service: '2nd Class (Online)', note: '2–3 working days · up to 2 kg', pence: 440 },
+          { service: 'Tracked 24 (Online)', note: 'Next working day · tracked up to 2 kg', pence: 480 },
+          { service: '1st Class (Online)', note: 'Next working day aim · up to 2 kg', pence: 570 }
+        ]
+      : [
+          { service: '2nd Class', note: '2–3 working days · up to 2 kg', pence: 460 },
+          { service: 'Tracked 48 (Post Office)', note: '2–3 working days · counter rate', pence: 470 },
+          { service: '1st Class', note: 'Next working day aim · up to 2 kg', pence: 590 },
+          { service: 'Tracked 24 (Post Office)', note: 'Next working day · counter rate', pence: 605 }
+        ];
+    const tip = isOnline
+      ? ''
+      : 'Tip: Buying online (Click & Drop) drops Small Parcel Tracked 48 to £3.75 (saves 85p vs 2nd Class counter).';
+    return { rates, tip };
+  }
+
+  if (tierId === 'medium') {
+    const band = g <= 2000 ? '2kg' : g <= 10000 ? '10kg' : '20kg';
+    const bandText = band === '2kg' ? 'up to 2 kg' : band === '10kg' ? '2–10 kg' : '10–20 kg';
+    const table = {
+      '2kg': { c2: 750, c1: 870, o2: 700, o1: 820, t48: 570, t24: 675 },
+      '10kg': { c2: 950, c1: 1090, o2: 900, o1: 1040, t48: 755, t24: 880 },
+      '20kg': { c2: 1420, c1: 1690, o2: 1370, o1: 1640, t48: 1225, t24: 1430 }
+    }[band];
+
+    const rates = isOnline
+      ? [
+          { service: 'Tracked 48 (Online)', note: `2–3 working days · ${bandText}`, pence: table.t48 },
+          { service: 'Tracked 24 (Online)', note: `Next working day · ${bandText}`, pence: table.t24 },
+          { service: '2nd Class (Online)', note: `2–3 working days · ${bandText}`, pence: table.o2 },
+          { service: '1st Class (Online)', note: `Next working day aim · ${bandText}`, pence: table.o1 }
+        ]
+      : [
+          { service: '2nd Class', note: `2–3 working days · ${bandText}`, pence: table.c2 },
+          { service: '1st Class', note: `Next working day aim · ${bandText}`, pence: table.c1 }
+        ];
+    const tip = isOnline
+      ? ''
+      : `Tip: Online rates start from ${formatPrice(table.t48)} (Tracked 48) or ${formatPrice(table.o2)} (2nd Class) for ${bandText}.`;
+    return { rates, tip };
+  }
+
+  return {
+    rates: [],
+    tip: 'Exceeds Royal Mail UK standard Medium Parcel limits (61 × 46 × 46 cm / 20 kg). Consider Parcelforce Worldwide or a multi-parcel split.'
+  };
+}
+
+function explainMissedTier(prevTier, dims, g) {
+  const [l, w, d] = dims;
+  const reasons = [];
+  if (l > prevTier.maxL) reasons.push(`length ${formatCm(l)} cm > ${formatCm(prevTier.maxL)} cm`);
+  if (w > prevTier.maxW) reasons.push(`width ${formatCm(w)} cm > ${formatCm(prevTier.maxW)} cm`);
+  if (d > prevTier.maxD) reasons.push(`thickness ${formatCm(d)} cm > ${formatCm(prevTier.maxD)} cm (${prevTier.slotLabel})`);
+  if (g > prevTier.maxG) reasons.push(`weight ${formatWeight(g)} > ${formatWeight(prevTier.maxG)}`);
+  return reasons.join('; ');
+}
+
+function evaluateRoyalMail(rawL, rawW, rawD, rawG, channel = 'counter') {
+  const lNum = Number(rawL);
+  const wNum = Number(rawW);
+  const dNum = Number(rawD);
+  const gNum = Number(rawG);
+
+  const valid = Number.isFinite(lNum) && Number.isFinite(wNum) && Number.isFinite(dNum) && Number.isFinite(gNum) &&
+    lNum > 0 && wNum > 0 && dNum > 0 && gNum > 0;
+
+  if (!valid) {
+    return { valid: false, dims: [0, 0, 0], g: 0, tier: null, rates: [], tip: '', bottleneck: '' };
+  }
+
+  const dims = [lNum, wNum, dNum].sort((a, b) => b - a);
+  const [l, w, d] = dims;
+  const g = gNum;
+  const isOnline = channel === 'online';
+
+  let matched = null;
+  let matchedIndex = -1;
+
+  for (let i = 0; i < TIERS.length; i++) {
+    const t = TIERS[i];
+    const fitsDims = l <= t.maxL && w <= t.maxW && d <= t.maxD;
+    const maxWeight = (t.id === 'large' && isOnline) ? t.maxGTrackedOnline : t.maxG;
+    if (fitsDims && g <= maxWeight) {
+      matched = t;
+      matchedIndex = i;
+      break;
+    }
+  }
+
+  if (!matched) {
+    const last = TIERS[TIERS.length - 1];
+    const reason = explainMissedTier(last, dims, g);
+    const { rates, tip } = ratesFor('over', g, channel);
+    return {
+      valid: true,
+      dims,
+      g,
+      tier: {
+        id: 'over',
+        name: 'Over Medium Parcel',
+        maxL: last.maxL,
+        maxW: last.maxW,
+        maxD: last.maxD,
+        maxG: last.maxG,
+        limitsText: 'Exceeds 61.0 × 46.0 × 46.0 cm or 20 kg'
+      },
+      rates,
+      tip,
+      bottleneck: `Exceeds Medium Parcel: ${reason}.`,
+      statusKind: 'over'
+    };
+  }
+
+  const { rates, tip } = ratesFor(matched.id, g, channel);
+  let bottleneck = `Fits cleanly inside ${matched.name} (${matched.slotLabel}).`;
+  let statusKind = 'ok';
+
+  if (matchedIndex > 0) {
+    const prev = TIERS[matchedIndex - 1];
+    const missReason = explainMissedTier(prev, dims, g);
+    bottleneck = `Missed ${prev.name}: ${missReason}.`;
+    statusKind = 'bump';
+  }
+
+  // Helpful nudge if Large Letter fits dimensions up to 1kg while user is in counter mode
+  let finalTip = tip;
+  if (matched.id === 'small' && !isOnline && l <= 35.3 && w <= 25.0 && d <= 2.5 && g > 750 && g <= 1000) {
+    finalTip = 'Tip: Switch to Online — Tracked 48 accepts Large Letters up to 1 kg for £2.90 (saves £1.70).';
+  }
+
+  return {
+    valid: true,
+    dims,
+    g,
+    tier: matched,
+    rates,
+    tip: finalTip,
+    bottleneck,
+    statusKind
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const stateKey = 'uk-royalmail-size.state.v1';
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+
+  const dimL = el('dimL');
+  const dimW = el('dimW');
+  const dimD = el('dimD');
+  const weightG = el('weightG');
+  const weightKg = el('weightKg');
+  const chCounter = el('chCounter');
+  const chOnline = el('chOnline');
+  const resetBtn = el('reset');
+  const shareBtn = el('share');
+  const presetBtns = [...document.querySelectorAll('.preset-btn')];
+
+  const tierIcon = el('tierIcon');
+  const tierName = el('tierName');
+  const tierLimits = el('tierLimits');
+  const slotChecks = el('slotChecks');
+  const bottleneckEl = el('bottleneck');
+  const channelLabel = el('channelLabel');
+  const ratesList = el('ratesList');
+  const rateTip = el('rateTip');
+
+  let channel = 'counter';
+  let lastSnapshot = null;
+  let toastTimer = 0;
+  let activeEvaluation = null;
+
+  function showToast(message, durationMs = 1800, undoSnap = null) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    toastText.textContent = String(message ?? '');
+    if (toastUndo) {
+      if (undoSnap) {
+        lastSnapshot = undoSnap;
+        toastUndo.hidden = false;
+      } else {
+        lastSnapshot = null;
+        toastUndo.hidden = true;
+      }
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (toastUndo) toastUndo.hidden = true;
+      lastSnapshot = null;
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  window.addEventListener('error', () => {
+    showToast('Unexpected error occurred. Try reloading.', 3200);
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showToast('Unexpected error occurred. Try reloading.', 3200);
+  });
+
+  if (typeof RELEASE === 'string') {
+    el('version').textContent = RELEASE;
+  }
+
+  function translateShell() {
+    const code = detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    el('help').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      if (t[node.dataset.text]) node.textContent = t[node.dataset.text];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'uk-royalmail-size', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  function currentInputs() {
+    return {
+      l: dimL.value.trim(),
+      w: dimW.value.trim(),
+      d: dimD.value.trim(),
+      g: weightG.value.trim(),
+      channel
+    };
+  }
+
+  function saveState() {
+    const payload = { schemaVersion: 1, ...currentInputs() };
+    try {
+      localStorage.setItem(stateKey, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function loadInitialState() {
+    // 1. Check URL hash params first (#l=28&w=21&d=8&g=650&ch=online)
+    const rawHash = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+    if (rawHash) {
+      const hp = new URLSearchParams(rawHash);
+      const l = hp.get('l'), w = hp.get('w'), d = hp.get('d'), g = hp.get('g'), ch = hp.get('ch');
+      const nums = [l, w, d, g].map(Number);
+      if (nums.every(n => Number.isFinite(n) && n > 0 && n <= 100000)) {
+        dimL.value = String(l);
+        dimW.value = String(w);
+        dimD.value = String(d);
+        weightG.value = String(g);
+        if (ch === 'online' || ch === 'counter') channel = ch;
+        return;
+      }
+    }
+
+    // 2. Check saved browser storage state
+    try {
+      const raw = localStorage.getItem(stateKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.schemaVersion === 1) {
+          if (typeof parsed.l === 'string') dimL.value = parsed.l;
+          if (typeof parsed.w === 'string') dimW.value = parsed.w;
+          if (typeof parsed.d === 'string') dimD.value = parsed.d;
+          if (typeof parsed.g === 'string') weightG.value = parsed.g;
+          if (parsed.channel === 'online' || parsed.channel === 'counter') channel = parsed.channel;
+          return;
+        }
+      }
+    } catch {}
+
+    // 3. Sensible first-visit preset (A4 Large Letter) so screen is immediately informative
+    const def = PRESETS.large;
+    dimL.value = String(def.l);
+    dimW.value = String(def.w);
+    dimD.value = String(def.d);
+    weightG.value = String(def.g);
+  }
+
+  function updatePresetHighlight() {
+    const l = Number(dimL.value), w = Number(dimW.value), d = Number(dimD.value), g = Number(weightG.value);
+    for (const btn of presetBtns) {
+      const p = PRESETS[btn.dataset.preset];
+      const match = p && l === p.l && w === p.w && d === p.d && g === p.g;
+      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+    }
+  }
+
+  function renderTierIcon(tierId) {
+    if (tierId === 'letter' || tierId === 'large') {
+      const thick = tierId === 'letter' ? 4 : 8;
+      tierIcon.innerHTML =
+        `<rect x="3" y="4" width="30" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"></rect>` +
+        `<path d="M4 6l14 9L32 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>` +
+        `<line x1="11" y1="${24 + thick * 0.25}" x2="25" y2="${24 + thick * 0.25}" stroke="currentColor" stroke-width="${thick === 4 ? 1.5 : 2.5}" stroke-linecap="round"></line>`;
+    } else if (tierId === 'small' || tierId === 'medium') {
+      tierIcon.innerHTML =
+        `<path d="M6 10l12-6 12 6v10l-12 6-12-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>` +
+        `<path d="M6 10l12 6 12-6M18 16v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>`;
+    } else {
+      tierIcon.innerHTML =
+        `<circle cx="18" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle>` +
+        `<line x1="18" y1="9" x2="18" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>` +
+        `<circle cx="18" cy="18.5" r="1.2" fill="currentColor"></circle>`;
+    }
+  }
+
+  function renderChecks(res) {
+    slotChecks.replaceChildren();
+    if (!res.valid || !res.tier) return;
+    const t = res.tier;
+    const maxWeight = (t.id === 'large' && channel === 'online') ? t.maxGTrackedOnline : t.maxG;
+    const items = [
+      { label: 'Length', val: res.dims[0], max: t.maxL, unit: 'cm', fmt: formatCm },
+      { label: 'Width', val: res.dims[1], max: t.maxW, unit: 'cm', fmt: formatCm },
+      { label: 'Thick', val: res.dims[2], max: t.maxD, unit: 'cm', fmt: formatCm },
+      { label: 'Weight', val: res.g, max: maxWeight, unit: 'g', fmt: v => Math.round(v).toLocaleString('en-GB') }
+    ];
+
+    for (const item of items) {
+      const fail = item.val > item.max;
+      const pct = Math.min(100, Math.round((item.val / item.max) * 100));
+      const chip = document.createElement('div');
+      chip.className = 'check-chip' + (fail ? ' is-fail' : '');
+
+      const lbl = document.createElement('span');
+      lbl.className = 'check-label';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = item.label;
+      const maxSpan = document.createElement('span');
+      maxSpan.textContent = `/ ${item.fmt(item.max)}${item.unit === 'g' ? 'g' : ''}`;
+      lbl.append(titleSpan, maxSpan);
+
+      const val = document.createElement('span');
+      val.className = 'check-val';
+      val.textContent = `${item.fmt(item.val)} ${item.unit}`;
+
+      const bar = document.createElement('div');
+      bar.className = 'check-bar';
+      const fill = document.createElement('div');
+      fill.className = 'check-fill';
+      fill.style.width = `${pct}%`;
+      bar.append(fill);
+
+      chip.append(lbl, val, bar);
+      slotChecks.append(chip);
+    }
+  }
+
+  function render() {
+    chCounter.setAttribute('aria-pressed', channel === 'counter' ? 'true' : 'false');
+    chOnline.setAttribute('aria-pressed', channel === 'online' ? 'true' : 'false');
+    channelLabel.textContent = channel === 'online' ? 'Online (Click & Drop)' : 'Post Office / Stamps';
+
+    const gRaw = Number(weightG.value);
+    if (Number.isFinite(gRaw) && gRaw >= 1000) {
+      weightKg.textContent = `(${(gRaw / 1000).toFixed(2).replace(/\.?0+$/, '')} kg)`;
+    } else {
+      weightKg.textContent = '';
+    }
+
+    const anyFilled = Boolean(dimL.value.trim() || dimW.value.trim() || dimD.value.trim() || weightG.value.trim());
+    resetBtn.disabled = !anyFilled;
+
+    updatePresetHighlight();
+
+    const res = evaluateRoyalMail(dimL.value, dimW.value, dimD.value, weightG.value, channel);
+    activeEvaluation = res;
+
+    if (!res.valid) {
+      renderTierIcon('letter');
+      tierName.textContent = 'Enter size & weight';
+      tierName.classList.remove('is-over');
+      tierLimits.textContent = 'Enter all 3 sides (cm) and weight (g), or pick a preset.';
+      slotChecks.replaceChildren();
+      bottleneckEl.textContent = 'Waiting for dimensions and weight.';
+      bottleneckEl.className = 'bottleneck';
+      ratesList.replaceChildren();
+      rateTip.hidden = true;
+      shareBtn.disabled = true;
+      saveState();
+      return;
+    }
+
+    shareBtn.disabled = false;
+    renderTierIcon(res.tier.id);
+    tierName.textContent = res.tier.name;
+    tierName.classList.toggle('is-over', res.tier.id === 'over');
+    tierLimits.textContent = res.tier.limitsText;
+
+    renderChecks(res);
+
+    bottleneckEl.textContent = res.bottleneck;
+    bottleneckEl.className = 'bottleneck' +
+      (res.statusKind === 'bump' ? ' is-bump' : res.statusKind === 'over' ? ' is-over' : '');
+
+    ratesList.replaceChildren();
+    if (res.rates.length) {
+      const minPence = Math.min(...res.rates.map(r => r.pence));
+      for (const r of res.rates) {
+        const li = document.createElement('li');
+        li.className = 'rate-row' + (r.pence === minPence ? ' is-cheapest' : '');
+
+        const left = document.createElement('div');
+        left.className = 'rate-service';
+        const name = document.createElement('span');
+        name.className = 'rate-name';
+        name.textContent = r.service;
+        const note = document.createElement('span');
+        note.className = 'rate-note';
+        note.textContent = r.note;
+        left.append(name, note);
+
+        const price = document.createElement('span');
+        price.className = 'rate-price';
+        price.textContent = formatPrice(r.pence);
+
+        li.append(left, price);
+        ratesList.append(li);
+      }
+    } else {
+      const li = document.createElement('li');
+      li.className = 'rate-row';
+      const left = document.createElement('div');
+      left.className = 'rate-service';
+      const name = document.createElement('span');
+      name.className = 'rate-name';
+      name.textContent = 'No standard Royal Mail rate';
+      const note = document.createElement('span');
+      note.className = 'rate-note';
+      note.textContent = 'Check Parcelforce Worldwide or split into smaller boxes.';
+      left.append(name, note);
+      li.append(left);
+      ratesList.append(li);
+    }
+
+    if (res.tip) {
+      rateTip.textContent = res.tip;
+      rateTip.hidden = false;
+    } else {
+      rateTip.textContent = '';
+      rateTip.hidden = true;
+    }
+
+    saveState();
+  }
+
+  for (const input of [dimL, dimW, dimD, weightG]) {
+    input.addEventListener('input', render);
+  }
+
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      dimL.value = String(p.l);
+      dimW.value = String(p.w);
+      dimD.value = String(p.d);
+      weightG.value = String(p.g);
+      render();
+    });
+  }
+
+  chCounter.addEventListener('click', () => {
+    channel = 'counter';
+    render();
+  });
+
+  chOnline.addEventListener('click', () => {
+    channel = 'online';
+    render();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    const snap = currentInputs();
+    if (!snap.l && !snap.w && !snap.d && !snap.g) return;
+    dimL.value = '';
+    dimW.value = '';
+    dimD.value = '';
+    weightG.value = '';
+    render();
+    showToast('Cleared inputs', 4000, snap);
+  });
+
+  if (toastUndo) {
+    toastUndo.addEventListener('click', () => {
+      if (!lastSnapshot) return;
+      dimL.value = lastSnapshot.l;
+      dimW.value = lastSnapshot.w;
+      dimD.value = lastSnapshot.d;
+      weightG.value = lastSnapshot.g;
+      channel = lastSnapshot.channel;
+      clearTimeout(toastTimer);
+      toast.classList.remove('show');
+      toastUndo.hidden = true;
+      lastSnapshot = null;
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+      render();
+    });
+  }
+
+  shareBtn.addEventListener('click', async () => {
+    if (!activeEvaluation || !activeEvaluation.valid) return;
+    const [l, w, d] = activeEvaluation.dims;
+    const cheapest = activeEvaluation.rates[0];
+    const rateSummary = cheapest
+      ? `${cheapest.service} ${formatPrice(cheapest.pence)}`
+      : 'Over Medium Parcel limits';
+    const chanText = channel === 'online' ? 'Online' : 'Post Office';
+    const params = new URLSearchParams({
+      l: String(l),
+      w: String(w),
+      d: String(d),
+      g: String(activeEvaluation.g),
+      ch: channel
+    });
+    const shareUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/uk-royalmail-size/#' + params.toString()
+      : location.origin + location.pathname + '#' + params.toString();
+
+    const summary = `Royal Mail UK (${chanText}): ${formatCm(l)} × ${formatCm(w)} × ${formatCm(d)} cm, ${formatWeight(activeEvaluation.g)} → ${activeEvaluation.tier.name} (${rateSummary})\n${shareUrl}`;
+
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'Royal Mail Size & Rate Finder (UK)',
+          text: summary
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast('Copied size & rate summary');
+        return;
+      } catch {}
+    }
+
+    showToast('Unable to copy automatically — select text to copy');
+  });
+
+  el('help').addEventListener('click', () => dialog.showModal());
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.key === '?' && !dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  });
+
+  window.canApplyAppUpdate = () => {
+    const snap = currentInputs();
+    const def = PRESETS.large;
+    const isDefault = Number(snap.l) === def.l && Number(snap.w) === def.w &&
+      Number(snap.d) === def.d && Number(snap.g) === def.g;
+    const isEmpty = !snap.l && !snap.w && !snap.d && !snap.g;
+    return isDefault || isEmpty;
+  };
+
+  translateShell();
+  loadInitialState();
+  render();
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { evaluateRoyalMail, formatPrice, TIERS, PRESETS };
+}
 </script>
 </body>
 </html>

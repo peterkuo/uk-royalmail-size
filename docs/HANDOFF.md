@@ -1,41 +1,47 @@
 # uk-royalmail-size 接手紀錄
 
+## 目標與使用情境
+- **產品名稱**：Royal Mail Size & Rate Finder（`uk-royalmail-size`）
+- **版本狀態**：`v001 · Beta`（(A) 類硬地區限定，`data-region="GB"`）
+- **使用情境**：在英國本地打包信件或包裹時，以直尺／皮尺量出長寬厚（cm，任意順序輸入自動排序）與廚房秤重量（g），離線秒查符合 Royal Mail Letter（5 mm）／Large Letter（25 mm）／Small Parcel／Medium Parcel 哪一級距、卡在哪個尺寸或重量門檻，並對照 Post Office / Stamps 與 Online (Click & Drop) 2026 資費。
+
+## 使用者已確認的偏好、專案例外及原因
+- **單語 Beta 例外**：介面僅提供 `en`（en-GB 英式拼字與術語），待日後轉正前補齊 18 語介面與 Persona QA。
+- **公開清單投遞**：`tools/directory-names.json` 已填齊 18 語系簡短名稱並附註英國地區。
+- **免責與來源**：結果區與「？」說明頁清楚標示僅供本機試算參考，非正式法律／郵政意見，資費常數依據 2026-04-07（Letters/Large Letters）與 2026-10-05（Parcels & Tracked 24/48）Royal Mail 英國國內標準費率。
+
 ## 施工前查核與適用條件
+- 查核日期：2026-12-26（已讀取 `webApp/AGENTS.md`、`webapp-kit/AGENTS.md`、`languages.md`、`publishing.md`、`design.md`、`legal.md`、`TASTE.md`）。
+- 裝置優先：行動裝置優先並兼顧桌機雙欄；無須麥克風、相機或定位權限；不適用 Siri 捷徑與多份獨立安裝分開記帳。
+- 分享按鈕（R053 / R102）：屬於帶參數／結果試算工具，主結果區保留「Share」按鈕，輸出可讀尺寸級距與費率摘要＋`#l=...&w=...&d=...&g=...&ch=...` 深連結，不含任何個資或廣告。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 檔案分工、資料保存、版本與快取機制
+- `index.html` / `style.css` / `app.js`：主介面與 Royal Mail UK 級距費率核心試算邏輯（`evaluateRoyalMail`）。
+- `version.js`：`const RELEASE = 'v001';`（頁首顯示 `v001 · Beta by TaiOne`）。
+- `locales.js`：Beta 期單一 `en` 語系文案。
+- `sw.js` / `site.js` / `download.js` / `versions.js`：瀏覽器自動查版與安裝版手動更新隔離、GoatCounter（僅正式站 `/uk-royalmail-size/`）、`Ctrl+S`/`⌘S` 離線單檔下載、按需歷史版本。
+- `localStorage` 鍵：`uk-royalmail-size.state.v1`（含 `schemaVersion: 1`，全程包於 `try/catch`）。
 
-## 預覽編號
+## 單檔離線版產生與驗收、授權和素材來源
+- `offline.html` 由 `node tools/offline.mjs`（或 `prepare-preview.mjs`）生成，保留 `LICENSE`（MIT © 2026 TaiOne）與公開意見箱連結。
+- `icons/app-180.png`、`192`、`512` 由 `tools/icons.mjs` 原創程式繪製（信封與槽口刻度幾何圖示），無第三方素材。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 本機預覽、測試、建置及發布指令
+- 預覽準備：`node tools/prepare-preview.mjs`
+- 單元與規格測試：`node --test tools/verify.mjs`
+- 共用靜態檢核：`node ../webapp-kit/tools/stability-lint.mjs uk-royalmail-size`
+- 共用無頭煙霧測試：`node ../webapp-kit/tools/stability-smoke.mjs uk-royalmail-size`
+- 本機預覽：`node tools/preview.mjs`
+- 佇列發布：`node ../webapp-kit/tools/publish-app.mjs uk-royalmail-size --publish --queue`
 
-## 歷史版本
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 儲存庫：`peterkuo/uk-royalmail-size`（`main` 分支，Pages 來源 `main` `/`）
+- 正式網址：`https://peterkuo.github.io/uk-royalmail-size/`
+- 公開清單標記：(A) 類 `data-region="GB"`，`Beta` 標籤，經 `--publish --queue` 投遞至 `webApps` 佇列待批處理。
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+## 已測項目與結果、實機待測項目
+- 待於下方完成實作後回填實際測試輸出、commit hash、Pages 狀態與佇列回條。
 
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /uk-royalmail-size/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 uk-royalmail-size 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 已知限制與下一步
+- 不涵蓋 Signed For 附加費、Special Delivery Guaranteed、高地／離島偏遠加價或商業合約帳戶折扣。
+- 日後若要移除 `Beta` 標記轉為正式版：需補齊 18 語系 UI 翻譯並通過 5 角色黑盒假人驗貨（Persona QA）。
