@@ -52,3 +52,5 @@
 ## 已知限制與下一步
 - 不涵蓋 Signed For 附加費、Special Delivery Guaranteed、高地／離島偏遠加價或商業合約帳戶折扣。
 - 日後若要移除 `Beta` 標記轉為正式版：需補齊 18 語系 UI 翻譯並通過 5 角色黑盒假人驗貨（Persona QA）。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
